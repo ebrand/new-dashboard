@@ -95,7 +95,7 @@ const RegionalMap: React.FC<RegionalMapProps> = ({ selectedRegionId, selectedReg
 
     console.log('Map ref available, creating loader...');
     const loader = new Loader({
-      apiKey: "AIzaSyCIBMqPMuGpQe1Ta7AhjZZTtAo6ZdlV1N8",
+      apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
       version: "weekly",
       libraries: ["geometry"]
     });
