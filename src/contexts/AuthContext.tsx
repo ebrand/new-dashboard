@@ -9,6 +9,7 @@ interface User {
     last_name?: string
   }
   profilePictureUrl?: string
+  roles?: string[]
 }
 
 interface AuthContextType {
@@ -51,11 +52,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           })
           
           if (sessionData && sessionData.status_code === 200) {
-            // User is authenticated
+            // Check if user has required role
+            const userRoles = sessionData.user?.trusted_metadata?.roles || []
+            const hasRequiredRole = userRoles.includes('512-brewing-user')
+            
+            if (!hasRequiredRole) {
+              console.warn('User does not have required 512-brewing-user role')
+              await stytchClient.session.revoke()
+              setUser(null)
+              setIsLoading(false)
+              return
+            }
+            
+            // User is authenticated and has required role
             const baseUser = {
               user_id: sessionData.session?.user_id || '',
               email: sessionData.session?.authentication_factors?.[0]?.email_factor?.email_address || sessionData.user?.emails?.[0]?.email || '',
-              name: sessionData.user?.name
+              name: sessionData.user?.name,
+              roles: userRoles
             }
             
             // Try to load saved profile data including profile picture

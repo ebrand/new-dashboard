@@ -27,6 +27,9 @@ const CustomerManagement: React.FC = () => {
   const [letterCache, setLetterCache] = useState<Record<string, CustomerWithStats[]>>({}) // Cache customers by letter
   const { isIpadMode } = useDeviceMode()
 
+  // Helper function to handle array values from Cosmos DB
+  const getValue = (value: any) => Array.isArray(value) ? (value[0] || '') : (value || '')
+
   // Calculate Active/Late/Lost status based on last sale date
   const calculateActiveStatus = (lastSaleDate?: string): string => {
     if (!lastSaleDate) return 'Lost'
@@ -180,7 +183,7 @@ const CustomerManagement: React.FC = () => {
     })
 
     // Sort alphabetically by name
-    filtered.sort((a, b) => a.name.localeCompare(b.name))
+    filtered.sort((a, b) => getValue(a.name).localeCompare(getValue(b.name)))
 
     // Calculate pagination
     const totalPages = Math.ceil(filtered.length / pageSize)

@@ -25,11 +25,23 @@ const AuthCallback: React.FC = () => {
           })
           
           if (response.status_code === 200) {
+            // Check if user has required role
+            const userRoles = response.user?.trusted_metadata?.roles || []
+            const hasRequiredRole = userRoles.includes('512-brewing-user')
+            
+            if (!hasRequiredRole) {
+              console.warn('User does not have required 512-brewing-user role')
+              await stytchClient.session.revoke()
+              setError('Access denied: You do not have permission to access this application. Please contact an administrator.')
+              return
+            }
+            
             // Update user state in AuthContext
             setUser({
               user_id: response.user.user_id,
               email: response.user.emails[0]?.email || '',
-              name: response.user.name
+              name: response.user.name,
+              roles: userRoles
             })
             
             // OAuth authentication successful, redirect to dashboard
